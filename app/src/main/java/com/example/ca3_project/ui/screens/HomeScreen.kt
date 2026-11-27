@@ -47,7 +47,7 @@ fun HomeScreen(
     var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
-        recipeViewModel.loadRecipesByCategory("Seafood")
+        recipeViewModel.loadFeaturedRecipes()
     }
 
     Column(
