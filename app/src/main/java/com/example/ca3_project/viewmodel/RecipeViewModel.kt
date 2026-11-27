@@ -18,6 +18,8 @@ class RecipeViewModel : ViewModel() {
     val isLoading: StateFlow<Boolean> = _isLoading
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
+    private val _selectedRecipe = MutableStateFlow<Recipe?>(null)
+    val selectedRecipe: StateFlow<Recipe?> = _selectedRecipe
 
     fun searchRecipes(query: String) {
         viewModelScope.launch {
@@ -43,6 +45,21 @@ class RecipeViewModel : ViewModel() {
                 _recipes.value = repository.getRecipesByCategory(category)
             } catch (e: Exception) {
                 _error.value = "Unable to load recipes. Please try again."
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    fun loadRecipeById(id: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+
+            try {
+                _selectedRecipe.value = repository.getRecipeById(id)
+            } catch (e: Exception) {
+                _error.value = "Unable to load recipe details. Please try again."
             } finally {
                 _isLoading.value = false
             }
