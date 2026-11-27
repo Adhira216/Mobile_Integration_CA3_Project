@@ -31,12 +31,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.ca3_project.viewmodel.RecipeViewModel
+import androidx.compose.foundation.clickable
 
 // The main recipe browsing interface, allowing users to search for meals and view recipe names, categories,
 // cuisines and images retrieved from TheMealDB
 
 @Composable
 fun HomeScreen(
+    onRecipeClick: (String) -> Unit,
     recipeViewModel: RecipeViewModel = viewModel()
 ) {
     val recipes by recipeViewModel.recipes.collectAsState()
@@ -107,7 +109,11 @@ fun HomeScreen(
                 ) {
                     items(recipes) { recipe ->
                         Card(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onRecipeClick(recipe.id)
+                                }
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp),
