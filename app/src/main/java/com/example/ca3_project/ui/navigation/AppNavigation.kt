@@ -19,64 +19,107 @@ import androidx.navigation.navArgument
 import com.example.ca3_project.ui.screens.HomeScreen
 import com.example.ca3_project.ui.screens.RecipeDetailsScreen
 import com.example.ca3_project.viewmodel.RecipeViewModel
+import com.example.ca3_project.ui.screens.ExploreScreen
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.padding
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.material3.Icon
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
     val recipeViewModel: RecipeViewModel = viewModel()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
 
-    NavHost(
-        navController = navController,
-        startDestination = "home"
-    ) {
-        composable("home") {
-            HomeScreen(
-                recipeViewModel = recipeViewModel,
-                onRecipeClick = { recipeId ->
-                    navController.navigate("recipe/$recipeId")
-                }
-            )
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = currentRoute == "home",
+                    onClick = { navController.navigate("home") },
+                    icon = { Icon(Icons.Filled.Home, contentDescription = "Home") },
+                    label = { Text("Home") }
+                )
+
+                NavigationBarItem(
+                    selected = currentRoute == "explore",
+                    onClick = { navController.navigate("explore") },
+                    icon = { Icon(Icons.Filled.Explore, contentDescription = "Explore") },
+                    label = { Text("Explore") }
+                )
+            }
         }
+    ) { innerPadding ->
 
-        composable(
-            route = "recipe/{recipeId}",
-            arguments = listOf(
-                navArgument("recipeId") {
-                    type = NavType.StringType
-                }
-            )
-        ) { backStackEntry ->
-            val recipeId = backStackEntry.arguments?.getString("recipeId")
-            val selectedRecipe by recipeViewModel.selectedRecipe.collectAsState()
-            val isLoading by recipeViewModel.isLoading.collectAsState()
-            val error by recipeViewModel.error.collectAsState()
-
-            LaunchedEffect(recipeId) {
-                recipeId?.let {
-                    recipeViewModel.loadRecipeById(it)
-                }
+        NavHost(
+            navController = navController,
+            startDestination = "home",
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable("home") {
+                HomeScreen(
+                    recipeViewModel = recipeViewModel,
+                    onRecipeClick = { recipeId ->
+                        navController.navigate("recipe/$recipeId")
+                    }
+                )
             }
 
-            when {
-                isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+            composable("explore") {
+                ExploreScreen(
+                    recipeViewModel = recipeViewModel,
+                    onRecipeClick = { recipeId ->
+                        navController.navigate("recipe/$recipeId")
+                    }
+                )
+            }
+
+            composable(
+                route = "recipe/{recipeId}",
+                arguments = listOf(
+                    navArgument("recipeId") {
+                        type = NavType.StringType
+                    }
+                )
+            ) { backStackEntry ->
+                val recipeId = backStackEntry.arguments?.getString("recipeId")
+                val selectedRecipe by recipeViewModel.selectedRecipe.collectAsState()
+                val isLoading by recipeViewModel.isLoading.collectAsState()
+                val error by recipeViewModel.error.collectAsState()
+
+                LaunchedEffect(recipeId) {
+                    recipeId?.let {
+                        recipeViewModel.loadRecipeById(it)
                     }
                 }
 
-                error != null -> {
-                    Text(error ?: "Unable to load recipe.")
-                }
+                when {
+                    isLoading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
 
-                selectedRecipe != null -> {
-                    RecipeDetailsScreen(recipe = selectedRecipe!!)
-                }
+                    error != null -> {
+                        Text(error ?: "Unable to load recipe.")
+                    }
 
-                else -> {
-                    Text("Recipe not found.")
+                    selectedRecipe != null -> {
+                        RecipeDetailsScreen(recipe = selectedRecipe!!)
+                    }
+
+                    else -> {
+                        Text("Recipe not found.")
+                    }
                 }
             }
         }
