@@ -36,6 +36,20 @@ class RecipeViewModel : ViewModel() {
         }
     }
 
+    fun loadFeaturedRecipes() {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            try {
+                _recipes.value = repository.getFeaturedRecipes()
+            } catch (e: Exception) {
+                _error.value = "Unable to load recipes. Please try again."
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
     fun loadRecipesByCategory(category: String) {
         viewModelScope.launch {
             _isLoading.value = true
