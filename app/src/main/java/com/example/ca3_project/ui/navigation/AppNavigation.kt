@@ -31,6 +31,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.material3.Icon
 import com.example.ca3_project.ui.screens.FavouritesScreen
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.CalendarMonth
+import com.example.ca3_project.ui.screens.MealPlannerScreen
 
 @Composable
 fun AppNavigation() {
@@ -73,6 +75,24 @@ fun AppNavigation() {
                         Text("Favourites")
                     }
                 )
+
+                NavigationBarItem(
+                    selected = currentRoute == "planner",
+                    onClick = {
+                        navController.navigate("planner") {
+                            launchSingleTop = true
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            Icons.Filled.CalendarMonth,
+                            contentDescription = "Meal Planner"
+                        )
+                    },
+                    label = {
+                        Text("Planner")
+                    }
+                )
             }
         }
     ) { innerPadding ->
@@ -106,6 +126,12 @@ fun AppNavigation() {
                     onRecipeClick = { recipeId ->
                         navController.navigate("recipe/$recipeId")
                     }
+                )
+            }
+
+            composable("planner") {
+                MealPlannerScreen(
+                    recipeViewModel = recipeViewModel
                 )
             }
 
