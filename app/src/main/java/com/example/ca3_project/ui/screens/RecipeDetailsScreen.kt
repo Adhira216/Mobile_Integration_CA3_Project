@@ -2,6 +2,7 @@ package com.example.ca3_project.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,19 +10,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.ca3_project.model.Recipe
+import com.example.ca3_project.viewmodel.RecipeViewModel
 
 // Displays an individual recipe's image, name, category, cuisine, ingredients and cooking instructions in a scrollable layout
 
 @Composable
-fun RecipeDetailsScreen(recipe: Recipe) {
+fun RecipeDetailsScreen(
+    recipe: Recipe,
+    viewModel: RecipeViewModel
+) {
+    val isFavourite by viewModel.isFavourite(recipe.id)
+        .collectAsState(initial = false)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -39,10 +54,40 @@ fun RecipeDetailsScreen(recipe: Recipe) {
             contentScale = ContentScale.Crop
         )
 
-        Text(
-            text = recipe.name,
-            style = MaterialTheme.typography.headlineMedium
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = recipe.name,
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f)
+            )
+
+            IconButton(
+                onClick = {
+                    if (isFavourite) {
+                        viewModel.removeFavourite(recipe.id)
+                    } else {
+                        viewModel.addFavourite(recipe)
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = if (isFavourite) {
+                        Icons.Filled.Favorite
+                    } else {
+                        Icons.Filled.FavoriteBorder
+                    },
+                    contentDescription = if (isFavourite) {
+                        "Remove from favourites"
+                    } else {
+                        "Add to favourites"
+                    },
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
 
         Text(
             text = "Category: ${recipe.category ?: "Unknown"}",
