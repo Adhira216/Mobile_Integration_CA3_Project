@@ -7,11 +7,19 @@ import com.example.ca3_project.model.Recipe
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import com.example.ca3_project.data.local.RecipeDatabaseProvider
+import com.example.ca3_project.data.repository.FavouriteRepository
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import kotlinx.coroutines.flow.Flow
 
 // Manages recipe data, API requests, loading states and errors, providing the information that our app's screens need
 
-class RecipeViewModel : ViewModel() {
+class RecipeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = RecipeRepository()
+    private val favouriteRepository = FavouriteRepository(
+        RecipeDatabaseProvider.getDatabase(application).favouriteRecipeDao()
+    )
     private val _recipes = MutableStateFlow<List<Recipe>>(emptyList())
     val recipes: StateFlow<List<Recipe>> = _recipes
     private val _isLoading = MutableStateFlow(false)
@@ -20,6 +28,32 @@ class RecipeViewModel : ViewModel() {
     val error: StateFlow<String?> = _error
     private val _selectedRecipe = MutableStateFlow<Recipe?>(null)
     val selectedRecipe: StateFlow<Recipe?> = _selectedRecipe
+    private val _favouriteRecipes = MutableStateFlow<List<Recipe>>(emptyList())
+    val favouriteRecipes: StateFlow<List<Recipe>> = _favouriteRecipes
+
+    init {
+        viewModelScope.launch {
+            favouriteRepository.getAllFavourites().collect { favourites ->
+                _favouriteRecipes.value = favourites
+            }
+        }
+    }
+
+    fun addFavourite(recipe: Recipe) {
+        viewModelScope.launch {
+            favouriteRepository.addFavourite(recipe)
+        }
+    }
+
+    fun removeFavourite(recipeId: String) {
+        viewModelScope.launch {
+            favouriteRepository.removeFavourite(recipeId)
+        }
+    }
+
+    fun isFavourite(recipeId: String): Flow<Boolean> {
+        return favouriteRepository.isFavourite(recipeId)
+    }
 
     fun searchRecipes(query: String) {
         viewModelScope.launch {
