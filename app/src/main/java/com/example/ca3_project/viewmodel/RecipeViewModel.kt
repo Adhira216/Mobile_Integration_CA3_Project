@@ -12,6 +12,8 @@ import com.example.ca3_project.data.repository.FavouriteRepository
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.Flow
+import com.example.ca3_project.data.repository.PlannedMealRepository
+import com.example.ca3_project.model.PlannedMeal
 
 // Manages recipe data, API requests, loading states and errors, providing the information that our app's screens need
 
@@ -19,6 +21,9 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     private val repository = RecipeRepository()
     private val favouriteRepository = FavouriteRepository(
         RecipeDatabaseProvider.getDatabase(application).favouriteRecipeDao()
+    )
+    private val plannedMealRepository = PlannedMealRepository(
+        RecipeDatabaseProvider.getDatabase(application).plannedMealDao()
     )
     private val _recipes = MutableStateFlow<List<Recipe>>(emptyList())
     val recipes: StateFlow<List<Recipe>> = _recipes
@@ -30,11 +35,19 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     val selectedRecipe: StateFlow<Recipe?> = _selectedRecipe
     private val _favouriteRecipes = MutableStateFlow<List<Recipe>>(emptyList())
     val favouriteRecipes: StateFlow<List<Recipe>> = _favouriteRecipes
+    private val _plannedMeals = MutableStateFlow<List<PlannedMeal>>(emptyList())
+    val plannedMeals: StateFlow<List<PlannedMeal>> = _plannedMeals
 
     init {
         viewModelScope.launch {
             favouriteRepository.getAllFavourites().collect { favourites ->
                 _favouriteRecipes.value = favourites
+            }
+        }
+
+        viewModelScope.launch {
+            plannedMealRepository.getAllPlannedMeals().collect { meals ->
+                _plannedMeals.value = meals
             }
         }
     }
@@ -48,6 +61,18 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     fun removeFavourite(recipeId: String) {
         viewModelScope.launch {
             favouriteRepository.removeFavourite(recipeId)
+        }
+    }
+
+    fun addPlannedMeal(meal: PlannedMeal) {
+        viewModelScope.launch {
+            plannedMealRepository.addPlannedMeal(meal)
+        }
+    }
+
+    fun removePlannedMeal(meal: PlannedMeal) {
+        viewModelScope.launch {
+            plannedMealRepository.removePlannedMeal(meal)
         }
     }
 
