@@ -29,6 +29,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.foundation.layout.padding
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.material3.Icon
+import com.example.ca3_project.ui.screens.FavouritesScreen
+import androidx.compose.material.icons.filled.Favorite
 
 @Composable
 fun AppNavigation() {
@@ -53,6 +55,24 @@ fun AppNavigation() {
                     icon = { Icon(Icons.Filled.Explore, contentDescription = "Explore") },
                     label = { Text("Explore") }
                 )
+
+                NavigationBarItem(
+                    selected = currentRoute == "favourites",
+                    onClick = {
+                        navController.navigate("favourites") {
+                            launchSingleTop = true
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            Icons.Filled.Favorite,
+                            contentDescription = "Favourites"
+                        )
+                    },
+                    label = {
+                        Text("Favourites")
+                    }
+                )
             }
         }
     ) { innerPadding ->
@@ -73,6 +93,15 @@ fun AppNavigation() {
 
             composable("explore") {
                 ExploreScreen(
+                    recipeViewModel = recipeViewModel,
+                    onRecipeClick = { recipeId ->
+                        navController.navigate("recipe/$recipeId")
+                    }
+                )
+            }
+
+            composable("favourites") {
+                FavouritesScreen(
                     recipeViewModel = recipeViewModel,
                     onRecipeClick = { recipeId ->
                         navController.navigate("recipe/$recipeId")
@@ -114,7 +143,10 @@ fun AppNavigation() {
                     }
 
                     selectedRecipe != null -> {
-                        RecipeDetailsScreen(recipe = selectedRecipe!!)
+                        RecipeDetailsScreen(
+                            recipe = selectedRecipe!!,
+                            viewModel = recipeViewModel
+                        )
                     }
 
                     else -> {
