@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.ca3_project.model.Recipe
 import com.example.ca3_project.viewmodel.RecipeViewModel
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
 
 // Displays an individual recipe's image, name, category, cuisine, ingredients and cooking instructions in a scrollable layout
 
@@ -36,6 +39,12 @@ fun RecipeDetailsScreen(
 ) {
     val isFavourite by viewModel.isFavourite(recipe.id)
         .collectAsState(initial = false)
+
+    val heartScale by animateFloatAsState(
+        targetValue = if (isFavourite) 1.3f else 1f,
+        animationSpec = spring(),
+        label = "heartScale"
+    )
 
     Column(
         modifier = Modifier
@@ -84,7 +93,11 @@ fun RecipeDetailsScreen(
                     } else {
                         "Add to favourites"
                     },
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = heartScale
+                        scaleY = heartScale
+                    }
                 )
             }
         }
