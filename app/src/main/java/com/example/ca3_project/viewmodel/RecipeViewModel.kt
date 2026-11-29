@@ -16,6 +16,7 @@ import com.example.ca3_project.data.repository.PlannedMealRepository
 import com.example.ca3_project.model.PlannedMeal
 import com.example.ca3_project.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.flow.asStateFlow
+import android.util.Log
 
 // Manages recipe data, API requests, loading states and errors, providing the information that our app's screens need
 
@@ -96,6 +97,8 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
 
     fun searchRecipes(query: String) {
         viewModelScope.launch {
+            Log.d("RecipeViewModel", "Search button triggered: $query")
+
             _isLoading.value = true
             _error.value = null
 
