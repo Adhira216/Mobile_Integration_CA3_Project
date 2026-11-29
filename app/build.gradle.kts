@@ -64,4 +64,5 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.androidx.material.icons.extended)
+    implementation("androidx.datastore:datastore-preferences:1.1.2")
 }
