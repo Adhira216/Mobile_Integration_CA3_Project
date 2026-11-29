@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.ca3_project.viewmodel.RecipeViewModel
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.Switch
 
 // The main recipe browsing interface, allowing users to search for meals and view recipe names, categories,
 // cuisines and images retrieved from TheMealDB
@@ -44,6 +45,7 @@ fun HomeScreen(
     val recipes by recipeViewModel.recipes.collectAsState()
     val isLoading by recipeViewModel.isLoading.collectAsState()
     val error by recipeViewModel.error.collectAsState()
+    val isDarkMode by recipeViewModel.isDarkMode.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
@@ -59,6 +61,26 @@ fun HomeScreen(
             text = "Recipe Explorer",
             style = MaterialTheme.typography.headlineLarge
         )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Dark Mode",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Switch(
+                checked = isDarkMode,
+                onCheckedChange = { enabled ->
+                    recipeViewModel.setDarkMode(enabled)
+                }
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
