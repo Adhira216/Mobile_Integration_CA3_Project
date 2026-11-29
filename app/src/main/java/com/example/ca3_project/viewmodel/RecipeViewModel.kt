@@ -14,6 +14,8 @@ import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.Flow
 import com.example.ca3_project.data.repository.PlannedMealRepository
 import com.example.ca3_project.model.PlannedMeal
+import com.example.ca3_project.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.flow.asStateFlow
 
 // Manages recipe data, API requests, loading states and errors, providing the information that our app's screens need
 
@@ -24,6 +26,9 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     )
     private val plannedMealRepository = PlannedMealRepository(
         RecipeDatabaseProvider.getDatabase(application).plannedMealDao()
+    )
+    private val userPreferencesRepository = UserPreferencesRepository(
+        application.applicationContext
     )
     private val _recipes = MutableStateFlow<List<Recipe>>(emptyList())
     val recipes: StateFlow<List<Recipe>> = _recipes
@@ -38,6 +43,9 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
     private val _plannedMeals = MutableStateFlow<List<PlannedMeal>>(emptyList())
     val plannedMeals: StateFlow<List<PlannedMeal>> = _plannedMeals
 
+    private val _isDarkMode = MutableStateFlow(false)
+    val isDarkMode = _isDarkMode.asStateFlow()
+
     init {
         viewModelScope.launch {
             favouriteRepository.getAllFavourites().collect { favourites ->
@@ -48,6 +56,12 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             plannedMealRepository.getAllPlannedMeals().collect { meals ->
                 _plannedMeals.value = meals
+            }
+        }
+
+        viewModelScope.launch {
+            userPreferencesRepository.isDarkMode.collect { enabled ->
+                _isDarkMode.value = enabled
             }
         }
     }
@@ -136,6 +150,12 @@ class RecipeViewModel(application: Application) : AndroidViewModel(application) 
             } finally {
                 _isLoading.value = false
             }
+        }
+    }
+
+    fun setDarkMode(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.saveDarkMode(enabled)
         }
     }
 }
