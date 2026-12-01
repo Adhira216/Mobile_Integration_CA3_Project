@@ -65,4 +65,5 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.androidx.material.icons.extended)
     implementation("androidx.datastore:datastore-preferences:1.1.2")
+    implementation(libs.androidx.compose.material3.window.size)
 }
