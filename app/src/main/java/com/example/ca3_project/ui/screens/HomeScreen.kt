@@ -84,25 +84,28 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            label = { Text("Search recipes") },
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = {
-                if (searchQuery.isNotBlank()) {
-                    recipeViewModel.searchRecipes(searchQuery)
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Search")
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("Search recipes") },
+                modifier = Modifier.weight(1f),
+                singleLine = true
+            )
+
+            Button(
+                onClick = {
+                    if (searchQuery.isNotBlank()) {
+                        recipeViewModel.searchRecipes(searchQuery)
+                    }
+                }
+            ) {
+                Text("Search")
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
