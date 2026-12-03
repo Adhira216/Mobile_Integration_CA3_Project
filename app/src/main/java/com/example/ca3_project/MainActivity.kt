@@ -12,6 +12,7 @@ import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import com.example.ca3_project.ui.theme.CA3_ProjectTheme
 import com.example.ca3_project.ui.navigation.AppNavigation
 import com.example.ca3_project.viewmodel.RecipeViewModel
+import android.util.Log
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,6 +21,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
             val windowSizeClass = calculateWindowSizeClass(this@MainActivity)
+            Log.d("ScreenSize", "Width class: ${windowSizeClass.widthSizeClass}")
             val recipeViewModel: RecipeViewModel = viewModel()
             val isDarkMode by recipeViewModel.isDarkMode.collectAsState()
 
